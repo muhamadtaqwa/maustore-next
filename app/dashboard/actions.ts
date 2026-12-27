@@ -1,7 +1,7 @@
 "use server";
 
 import { compare } from "bcryptjs";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/action-form";
@@ -65,7 +65,8 @@ export async function saveCategory(categoryId: string | null, _: FormState, data
     if (isUniqueConflict(error)) return { error: "Slug kategori sudah digunakan." };
     throw error;
   }
-  revalidatePath("/produk");
+  revalidateTag("categories", { expire: 0 });
+  revalidatePath("/", "layout");
   redirect("/dashboard/categories");
 }
 
@@ -124,7 +125,8 @@ export async function removeCategory(raw: string) {
   await requireAdmin();
   const categoryId = id.safeParse(raw);
   if (categoryId.success) await db().category.deleteMany({ where: { id: categoryId.data } });
-  revalidatePath("/produk");
+  revalidateTag("categories", { expire: 0 });
+  revalidatePath("/", "layout");
   redirect("/dashboard/categories");
 }
 

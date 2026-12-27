@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -11,7 +13,26 @@ const select = {
   },
 } satisfies Prisma.ProductSelect;
 
-export const CATALOG_PAGE_SIZE = 24;
+export const CATALOG_PAGE_SIZE = 20;
+
+const fetchCachedCategories = unstable_cache(
+  async () => db().category.findMany({
+    where: { isActive: true },
+    select: { name: true, slug: true },
+    orderBy: { name: "asc" },
+  }),
+  ["active-categories"],
+  { tags: ["categories"], revalidate: 300 },
+);
+
+export const activeCategories = cache(async () => {
+  if (!process.env.DATABASE_URL) return [];
+  try {
+    return await fetchCachedCategories();
+  } catch {
+    return [];
+  }
+});
 
 export async function catalog(search: string, category: string, page = 1) {
   if (!process.env.DATABASE_URL) return { products: [], categories: [], hasMore: false, configured: false };
@@ -29,7 +50,7 @@ export async function catalog(search: string, category: string, page = 1) {
       take: CATALOG_PAGE_SIZE + 1,
       select,
     }),
-    db().category.findMany({ where: { isActive: true }, select: { name: true, slug: true }, orderBy: { name: "asc" } }),
+    activeCategories(),
   ]);
   return {
     products: rows.slice(0, CATALOG_PAGE_SIZE),
