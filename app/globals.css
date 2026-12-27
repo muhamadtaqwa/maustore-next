@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+}
+
+:root {
+  --background: #f5f7fb;
+  --foreground: #172238;
+  --card: #ffffff;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --muted: #ebeff7;
+  --muted-foreground: #4e5d75;
+  --border: #d9e0eb;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+@keyframes reveal-up {
+  from { opacity: 0.92; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal-up {
+  animation: reveal-up 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-up { animation: none; }
+}
+
+@layer components {
+  .shell { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .panel { @apply rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7; }
+  .form-label { @apply grid gap-1.5 text-sm font-semibold; }
+  .table-grid { @apply w-full text-left text-sm [&_td]:border-t [&_td]:border-border [&_td]:p-3 [&_th]:p-3; }
+}

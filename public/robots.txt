@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Disallow: /dashboard
+Disallow: /checkout/
+Disallow: /cek-pesanan/
+Disallow: /api/
+Disallow: /cron/
+Disallow: /payment/
